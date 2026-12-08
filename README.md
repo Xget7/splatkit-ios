@@ -1,8 +1,7 @@
 # SplatKit iOS
 
-Native Metal Gaussian splatting for iOS 17+, A14/M1+ GPUs: asynchronous loading, GPU visibility/radix sorting, SH0–3, walk/fly input and diagnostics.
-MIT-licensed sources include the shared C++ engine/core.
-Run it on a physical device: the iOS Simulator does not report GPU family 7, so `SplatMetalView.isAvailable` is false and the view renders black.
+Native Metal Gaussian splatting for iOS 17+ on A14, M1 and newer GPUs: a `UIView` that loads a world from a file and walks or flies through it.
+The MIT-licensed sources include the shared C++ engine.
 
 [![SwiftPM](https://img.shields.io/github/v/release/Xget7/splatkit-ios?include_prereleases&label=SwiftPM)](https://github.com/Xget7/splatkit-ios/releases)
 [![license: MIT](https://img.shields.io/github/license/Xget7/splatkit-ios)](LICENSE)
@@ -10,33 +9,20 @@ Run it on a physical device: the iOS Simulator does not report GPU family 7, so 
 
 ## Install
 
-Add `https://github.com/Xget7/splatkit-ios` in Xcode Package Dependencies and select product `SplatKit`.
-Choose exact version `0.1.0-beta.3`; `main` may be ahead of that release, as the [changelog](CHANGELOG.md) lists.
+Add `https://github.com/Xget7/splatkit-ios` in Xcode Package Dependencies, select product `SplatKit` and choose exact version `0.1.0-beta.3`.
 The package downloads the release XCFramework for arm64 devices and arm64/x86_64 simulators.
 
 ```swift
 import SplatKit
 
 let view = SplatMetalView()
-view.loadWorld(file: worldURL)
-view.resume()
+view.delegate = self
+view.loadWorld(file: worldURL)   // an .spz or .lodsplat in the app's storage
+view.resume()                    // forward pause() and release() from the lifecycle too
 ```
 
-`loadWorld` reads `.spz` and `.lodsplat`; `scripts/prepare-world.sh scene.ply out/ --collider` turns any Gaussian splat PLY into a world and a walk collider, and `--lod` adds an offline tree for scenes of several million splats.
-Attach the view to your hierarchy; forward `resume()`, `pause()` and `release()` from lifecycle events.
-Start motion after `splatView(_:worldFrameReady:)`.
-[API and experiments](packages/splatkit-ios/README.md).
+**[AGENTS.md](AGENTS.md) is the whole integration guide**: the host sample, world preparation, limits and every rule the view expects.
+Hand it to your coding agent, or read it yourself.
 
-## Verify
-
-```sh
-python3 scripts/sdk_harness.py check engine
-python3 scripts/sdk_harness.py check metal
-bash scripts/package-ios.sh
-```
-
-Requires Xcode, CMake and Python 3.9+; builds fetch pinned dependencies.
-No signing credentials or scene downloads are needed for synthetic native tests.
-LOD and 16-bit sorting remain experimental; quality acceptance and sustained 30/60 FPS are not guaranteed.
-Simulator/Mac checks are not phone benchmarks.
-[react-native-splatkit](https://github.com/Xget7/react-native-splatkit) drives `renderPolicy` from its `policy` prop; the [monorepo validation record](https://github.com/Xget7/splatkit/blob/main/docs/VALIDATION.md#remaining-parity-gates) records physical iPhone and Mi 9 checks and their limits.
+This repository is generated from [Xget7/splatkit](https://github.com/Xget7/splatkit); issues and pull requests go there.
+[Changelog](CHANGELOG.md) | [MIT license](LICENSE)

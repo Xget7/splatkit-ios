@@ -12,7 +12,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ("packages/splat-core", "packages/splatkit-engine", "packages/splatkit-ios")
 FILES = (
-    "Package.swift", "LICENSE", "CONTEXT.md", ".clang-format", ".gitignore",
+    "Package.swift", "LICENSE", "AGENTS.md", ".clang-format", ".gitignore",
     "CODE_OF_CONDUCT.md", "SECURITY.md",
     "scripts/package-ios.sh", "scripts/build-ios.sh", "scripts/sdk_harness.py",
     "scripts/export-ios-source.py", "scripts/tests/test_sdk_harness.py",
@@ -65,11 +65,11 @@ def main():
     packages, files = PACKAGES, FILES
     if platform == "react-native":
         packages = (RN_PACKAGE,)
-        files = ("LICENSE", "CODE_OF_CONDUCT.md", "SECURITY.md",
+        files = ("LICENSE", "AGENTS.md", "CODE_OF_CONDUCT.md", "SECURITY.md",
                  ".github/ISSUE_TEMPLATE", ".github/PULL_REQUEST_TEMPLATE.md")
     if platform == "android":
         packages += ("packages/splatkit-android",)
-        files += ("README.md", "CONTRIBUTING.md", "AGENTS.md", "CHANGELOG.md", ".clang-tidy",
+        files += ("README.md", "CHANGELOG.md", ".clang-tidy",
                   "apps/android-dev", "scripts/lint-cpp.sh", "scripts/fetch-validation-layers.sh",
                   "scripts/check_android_alignment.py", "scripts/benchmark_report.py",
                   "scripts/gpu_benchmark.py", "scripts/benchmarks", "scripts/requirements-benchmark.txt",
@@ -78,7 +78,7 @@ def main():
                   "scripts/compare_captures.py", "scripts/requirements-validation.txt", "scripts/tests",
                   ".github/workflows/android.yml", ".github/workflows/lint.yml",
                   ".github/actions/android-sdk",
-                  "docs/AGENT_HARNESS.md", "docs/VALIDATION.md", "docs/GPU_PROFILING.md", "docs/agents")
+                  "docs/VALIDATION.md", "docs/GPU_PROFILING.md", "docs/agents")
     names = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *packages, *files],
         cwd=ROOT).decode().split("\0")

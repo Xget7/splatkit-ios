@@ -19,7 +19,7 @@
 # --lod        builds the level-of-detail tree offline instead of on the phone at load time
 # --tiles      cuts the scene into tiles with coarser levels above them, streamed while walking
 #
-# Each tool takes more options than these; packages/splat-core/README.md lists them.
+# Each tool takes more options than these and prints them when run without arguments.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

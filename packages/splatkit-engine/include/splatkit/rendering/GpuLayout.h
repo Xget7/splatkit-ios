@@ -8,7 +8,7 @@
 #include "splat/loading/LoadCost.h"
 
 // GPU records and the packers that fill them from a SplatCloud.
-// The whole load pipeline is in docs/ARCHITECTURE.md; this is the file-to-record path.
+// The file-to-record path:
 //
 // .spz -> SplatCloud (decodeSpz, SpzDecoder.cpp)
 //   1. Decompress. v1 to v3: one gzip stream, inflated by zlib up to maxDecodedBytes.

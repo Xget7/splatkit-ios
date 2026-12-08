@@ -11,7 +11,7 @@ labels: bug
 ## Device
 
 - Platform (Android, iOS or React Native) and OS version:
-- Model and GPU (`gpuDescription` reports the GPU):
+- Model and GPU (`gpuDescription` reports the GPU on Android and iOS):
 - SplatKit version or commit:
 
 ## The file
