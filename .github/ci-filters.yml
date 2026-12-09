@@ -36,6 +36,7 @@ cpp-lint:
   - 'packages/splatkit-ios/Sources/**'
   - 'packages/splatkit-ios/tests/**'
   - 'scripts/lint-cpp.sh'
+  - 'scripts/clang_tidy_cached.py'
   - '.clang-format'
   - '.clang-tidy'
 

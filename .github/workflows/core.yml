@@ -47,7 +47,7 @@ jobs:
       - name: Build
         run: cmake --build build/splat-core --parallel
       - name: Test
-        run: ctest --test-dir build/splat-core --output-on-failure
+        run: ctest --test-dir build/splat-core --output-on-failure --parallel "$(nproc)"
 
   # The README sends every PLY through scripts/prepare-world.sh, so run it the way a user
   # would: from a clean checkout, on a closed room of splats, with every output requested.

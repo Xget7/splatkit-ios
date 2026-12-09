@@ -11,11 +11,14 @@ option(SPLAT_CORE_BUILD_TOOLS "Build splat-convert, ply2spz, splat-tile, splat_l
 # "thread" or "address" (address implies undefined). Off by default; CI runs both.
 set(SPLAT_CORE_SANITIZE "" CACHE STRING "Sanitizer for splat_core and its tests")
 
+# -O1 is the level the AddressSanitizer and ThreadSanitizer docs ask for; a Debug build would
+# otherwise run its instrumented tests unoptimized. Debug keeps its assertions.
+set(sanitizer_options -g -fno-omit-frame-pointer $<$<CONFIG:Debug>:-O1>)
 if(SPLAT_CORE_SANITIZE STREQUAL "thread")
-  add_compile_options(-fsanitize=thread -g -fno-omit-frame-pointer)
+  add_compile_options(-fsanitize=thread ${sanitizer_options})
   add_link_options(-fsanitize=thread)
 elseif(SPLAT_CORE_SANITIZE STREQUAL "address")
-  add_compile_options(-fsanitize=address,undefined -g -fno-omit-frame-pointer)
+  add_compile_options(-fsanitize=address,undefined ${sanitizer_options})
   add_link_options(-fsanitize=address,undefined)
 endif()
 

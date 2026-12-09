@@ -70,7 +70,8 @@ def main():
     if platform == "android":
         packages += ("packages/splatkit-android",)
         files += ("README.md", "CHANGELOG.md", ".clang-tidy",
-                  "apps/android-dev", "scripts/lint-cpp.sh", "scripts/fetch-validation-layers.sh",
+                  "apps/android-dev", "scripts/lint-cpp.sh", "scripts/clang_tidy_cached.py",
+                  "scripts/fetch-validation-layers.sh",
                   "scripts/check_android_alignment.py", "scripts/benchmark_report.py",
                   "scripts/gpu_benchmark.py", "scripts/benchmarks", "scripts/requirements-benchmark.txt",
                   "scripts/ios_perf.py", "scripts/ios_power.py", "scripts/android_perf.py",
