@@ -279,7 +279,7 @@
   "packages/splatkit-ios/cmake/embed-text.cmake": "04f1b705aaf5f1f1cb3237c858ed46710ef82badd06ce4d6a91210b1e93c4711",
   "packages/splatkit-ios/cmake/embed.cmake": "547b4d4e2827ab93191f2b231520501c79641a2fe69771c115b8be0aa52e08fe",
   "CHANGELOG.md": "b5f33b142e23065168c4f1882f8ce80ba5d5f02b0a6fff66e99c582fbd5d7954",
-  "README.md": "8c790a2ffd8866b8ebd642f51dd1bfc6ed3d017332c100b0dbb3add7e9c4f47d",
+  "README.md": "27ba5f64fa1a1902c7a5695de7fb5a3e4b0881d5293d13c15ea1959385b96184",
   "packages/splatkit-ios/tests/CMakeLists.txt": "e842f23ffd8b0349a07d7f0710876cbf14ed64942e904bca31323e52d309da8b",
   "packages/splatkit-ios/tests/diagnostics/SKPngWriterTest.mm": "2e00de422a3f3e34d15798b99c73b81625c141e27083f934fd83cc7c8f3f68d5",
   "packages/splatkit-ios/tests/engine/SKSplatEngineTest.mm": "ae68f507d20c38205691af0e12341be7c3391ea4312dc92ff07ec0abd4f44dda",

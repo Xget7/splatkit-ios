@@ -1,6 +1,6 @@
 # SplatKit iOS
 
-Native Metal Gaussian splatting for iOS 17+ on A14, M1 and newer GPUs: a `UIView` that loads a world from a file and walks or flies through it.
+A native 3D Gaussian splatting (3DGS) viewer for iOS 17+ on A14, M1 and newer GPUs, drawn with Metal: a `UIView` that loads a world from a file and walks or flies through it.
 The MIT-licensed sources include the shared C++ engine.
 
 [![SwiftPM](https://img.shields.io/github/v/release/Xget7/splatkit-ios?include_prereleases&label=SwiftPM)](https://github.com/Xget7/splatkit-ios/releases)
