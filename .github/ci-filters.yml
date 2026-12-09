@@ -28,10 +28,13 @@ android:
   - 'apps/android-dev/**'
   - 'scripts/check_android_alignment.py'
 
+# scripts/lint-cpp.sh reads only the C++, shader and CMake sources under these paths.
 cpp-lint:
   - *engine
-  - 'packages/splatkit-android/**'
-  - 'packages/splatkit-ios/**'
+  - 'packages/splatkit-android/src/main/cpp/**'
+  - 'packages/splatkit-android/tests/**'
+  - 'packages/splatkit-ios/Sources/**'
+  - 'packages/splatkit-ios/tests/**'
   - 'scripts/lint-cpp.sh'
   - '.clang-format'
   - '.clang-tidy'
@@ -41,12 +44,18 @@ prepare-world:
   - 'scripts/prepare-world.sh'
   - 'scripts/tests/make_room_ply.py'
 
-# Builds from the checkout and from the iOS export, which reads the native packages and scripts.
+# Builds from the checkout and from the iOS export, which reads the native packages, scripts
+# and the root files scripts/export-ios-source.py copies.
 spz-interop:
   - *engine
   - 'packages/splatkit-ios/**'
   - 'scripts/**'
   - 'docs/benchmarks/**'
+  - 'Package.swift'
+  - 'LICENSE'
+  - '.gitignore'
+  - '.clang-format'
+  - '.github/ISSUE_TEMPLATE/**'
 
 # scripts/tests export every platform's tree, so they read nearly the whole repository.
 scripts:
@@ -65,6 +74,8 @@ rn-package: &rn-package
 rn-mirror:
   - *rn-package
   - 'scripts/export-ios-source.py'
+  - 'LICENSE'
+  - '.github/ISSUE_TEMPLATE/**'
 
 rn-android:
   - *rn-package
@@ -92,4 +103,12 @@ unknown:
   - '!.clang-tidy'
   - '!.githooks/**'
   - '!.vscode/**'
+  - '!Package.swift'
+  - '!LICENSE'
+  - '!.gitignore'
+  - '!.github/ISSUE_TEMPLATE/**'
+  # Read by no CI job.
+  - '!.editorconfig'
+  - '!context7.json'
+  - '!THIRD_PARTY_LICENSES.txt'
   - *no-markdown
