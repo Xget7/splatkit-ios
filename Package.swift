@@ -8,8 +8,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "SplatKitCore",
-            url: "https://github.com/Xget7/splatkit-ios/releases/download/v0.1.0-beta.3/SplatKitCore.xcframework.zip",
-            checksum: "a8f902652102299e1ed96f63c7c737666a9e2527a04dc8bfbe4ae465a9450cc2"
+            url: "https://github.com/Xget7/splatkit-ios/releases/download/v0.1.0-beta.4/SplatKitCore.xcframework.zip",
+            checksum: "e7412bb270d1c73dd9387a626617f214a5392d5b8e8c339c76367ae58f56f0e8"
         ),
         .target(
             name: "SplatKit",

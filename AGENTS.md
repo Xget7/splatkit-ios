@@ -6,8 +6,8 @@ The last section covers work on SplatKit itself.
 
 | Platform | Dependency | Needs | Typed API |
 |---|---|---|---|
-| Android | `implementation("io.github.xget7:splatkit-android:0.1.0-beta.3")` | API 29+, Vulkan 1.1, arm64-v8a | `com.splatkit.SplatSurfaceView` |
-| iOS | SwiftPM `https://github.com/Xget7/splatkit-ios`, product `SplatKit`, exact `0.1.0-beta.3` | iOS 17+, A14 or M1 and newer | `SplatMetalView`, `SplatViewDelegate` |
+| Android | `implementation("io.github.xget7:splatkit-android:0.1.0-beta.4")` | API 29+, Vulkan 1.1, arm64-v8a | `com.splatkit.SplatSurfaceView` |
+| iOS | SwiftPM `https://github.com/Xget7/splatkit-ios`, product `SplatKit`, exact `0.1.0-beta.4` | iOS 17+, A14 or M1 and newer | `SplatMetalView`, `SplatViewDelegate` |
 | React Native | `npm install @splatkit/react-native@next` | React Native 0.87, New Architecture | `src/contracts.ts`, `src/performance.ts` in the package |
 
 Every release is a prerelease and the API can change before 1.0.

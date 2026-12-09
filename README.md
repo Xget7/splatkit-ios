@@ -9,7 +9,7 @@ The MIT-licensed sources include the shared C++ engine.
 
 ## Install
 
-Add `https://github.com/Xget7/splatkit-ios` in Xcode Package Dependencies, select product `SplatKit` and choose exact version `0.1.0-beta.3`.
+Add `https://github.com/Xget7/splatkit-ios` in Xcode Package Dependencies, select product `SplatKit` and choose exact version `0.1.0-beta.4`.
 The package downloads the release XCFramework for arm64 devices and arm64/x86_64 simulators.
 
 ```swift
