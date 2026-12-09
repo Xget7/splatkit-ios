@@ -8,6 +8,7 @@ add_executable(splatkit_engine_tests
   diagnostics/StatsPublisherTest.cpp
   engine/SplatEngineRevealTest.cpp
   engine/SplatEngineDrawnFrameTest.cpp
+  engine/SplatEngineEventsTest.cpp
   engine/SplatEngineCameraTest.cpp
   engine/SplatEngineLensTest.cpp
   engine/SplatEngineMemoryTest.cpp
