@@ -71,6 +71,8 @@ def main():
         packages += ("packages/splatkit-android",)
         files += ("README.md", "CHANGELOG.md", ".clang-tidy",
                   "apps/android-dev", "scripts/lint-cpp.sh", "scripts/clang_tidy_cached.py",
+                  "scripts/lint-kotlin.sh", "scripts/lint-tools.sh", ".editorconfig", "detekt.yml",
+                  "lint.xml", "scripts/lint-swift.sh", ".swiftlint.yml",
                   "scripts/fetch-validation-layers.sh",
                   "scripts/check_android_alignment.py", "scripts/benchmark_report.py",
                   "scripts/gpu_benchmark.py", "scripts/benchmarks", "scripts/requirements-benchmark.txt",

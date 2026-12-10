@@ -14,6 +14,10 @@ outputs:
     value: ${{ steps.filter.outputs.android == 'true' || steps.filter.outputs.unknown == 'true' }}
   cpp-lint:
     value: ${{ steps.filter.outputs.cpp-lint == 'true' || steps.filter.outputs.unknown == 'true' }}
+  kotlin-lint:
+    value: ${{ steps.filter.outputs.kotlin-lint == 'true' || steps.filter.outputs.unknown == 'true' }}
+  swift-lint:
+    value: ${{ steps.filter.outputs.swift-lint == 'true' || steps.filter.outputs.unknown == 'true' }}
   prepare-world:
     value: ${{ steps.filter.outputs.prepare-world == 'true' || steps.filter.outputs.unknown == 'true' }}
   spz-interop:

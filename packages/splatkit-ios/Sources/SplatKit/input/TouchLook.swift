@@ -1,4 +1,3 @@
-import UIKit
 import UIKit.UIGestureRecognizerSubclass
 
 /// Turns the camera while a finger drags the view: the only touch the SDK handles itself.
@@ -37,9 +36,10 @@ final class TouchLook: UIGestureRecognizer, UIGestureRecognizerDelegate {
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
         guard let view, let touch, touches.contains(touch) else { return }
-        let p = touch.location(in: view)
-        let q = touch.previousLocation(in: view)
-        onLook(-Float(p.x - q.x) * sensitivity, -Float(p.y - q.y) * sensitivity)
+        let location = touch.location(in: view)
+        let previous = touch.previousLocation(in: view)
+        onLook(-Float(location.x - previous.x) * sensitivity,
+               -Float(location.y - previous.y) * sensitivity)
         state = .changed
     }
 

@@ -14,7 +14,7 @@ import SplatKitCore
 /// turned off. The view ships no walking control: the host draws its own, wherever it
 /// likes, and drives `setWalkVelocity` or `walk` from it.
 public final class SplatMetalView: UIView {
-    public override class var layerClass: AnyClass { CAMetalLayer.self }
+    override public static var layerClass: AnyClass { CAMetalLayer.self }
 
     private let renderThread = RenderThread()
     private lazy var motion = MotionInput { [weak self] in self?.renderThread.setAttitude($0) }
@@ -55,7 +55,7 @@ public final class SplatMetalView: UIView {
 
     public weak var delegate: SplatViewDelegate?
 
-    public override init(frame: CGRect) {
+    override public init(frame: CGRect) {
         super.init(frame: frame)
         setUp()
     }
@@ -103,10 +103,13 @@ public final class SplatMetalView: UIView {
     /// teleports, and when walking the camera settles on the floor under the new point.
     public var cameraPose: CameraPose {
         get {
-            guard let p = renderThread.cameraPose() else { return CameraPose(x: 0, y: 0, z: 0) }
-            return CameraPose(x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch)
+            guard let pose = renderThread.cameraPose() else { return CameraPose(x: 0, y: 0, z: 0) }
+            return CameraPose(x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw, pitch: pose.pitch)
         }
-        set { renderThread.setCameraPose(SKCameraPose(x: newValue.x, y: newValue.y, z: newValue.z, yaw: newValue.yaw, pitch: newValue.pitch)) }
+        set {
+            renderThread.setCameraPose(SKCameraPose(x: newValue.x, y: newValue.y, z: newValue.z,
+                                                    yaw: newValue.yaw, pitch: newValue.pitch))
+        }
     }
 
     /// Scripted camera: teleports to `position` looking at `target`, with `up` at the top
@@ -323,20 +326,20 @@ public final class SplatMetalView: UIView {
     /// Latest engine stats. Cheap; safe on the main thread.
     public func readStats() -> SplatStats {
         var stats = SplatStats()
-        guard let s = renderThread.stats() else { return stats }
-        stats.fps = s.fps
-        stats.frameMillis = s.frameMillis
-        stats.presentTiming = s.presentTiming.boolValue
-        stats.frameMillisP95 = s.frameMillisP95
-        stats.lowFps = s.lowFps
-        stats.droppedFrames = Int(s.droppedFrames)
-        stats.gpuMillis = s.gpuMillis
-        stats.sortMillis = s.sortMillis
-        stats.splatCount = Int(s.splatCount)
-        stats.loadedShDegree = Int(s.loadedShDegree)
-        stats.drawnSplatCount = Int(s.drawnSplatCount)
-        stats.walking = s.walking.boolValue
-        stats.motion = s.motion.boolValue
+        guard let native = renderThread.stats() else { return stats }
+        stats.fps = native.fps
+        stats.frameMillis = native.frameMillis
+        stats.presentTiming = native.presentTiming.boolValue
+        stats.frameMillisP95 = native.frameMillisP95
+        stats.lowFps = native.lowFps
+        stats.droppedFrames = Int(native.droppedFrames)
+        stats.gpuMillis = native.gpuMillis
+        stats.sortMillis = native.sortMillis
+        stats.splatCount = Int(native.splatCount)
+        stats.loadedShDegree = Int(native.loadedShDegree)
+        stats.drawnSplatCount = Int(native.drawnSplatCount)
+        stats.walking = native.walking.boolValue
+        stats.motion = native.motion.boolValue
         return stats
     }
 
@@ -399,6 +402,8 @@ public final class SplatMetalView: UIView {
 
     // Layer lifecycle.
 
+    // layerClass makes the backing layer a CAMetalLayer.
+    // swiftlint:disable:next force_cast
     private var metalLayer: CAMetalLayer { layer as! CAMetalLayer }
 
     private var interfaceOrientation: UIInterfaceOrientation {
@@ -407,20 +412,21 @@ public final class SplatMetalView: UIView {
 
     private var drawableSize: CGSize {
         let scale = window?.screen.scale ?? UIScreen.main.scale
-        return CGSize(width: (bounds.width * scale).rounded(), height: (bounds.height * scale).rounded())
+        return CGSize(width: (bounds.width * scale).rounded(),
+                      height: (bounds.height * scale).rounded())
     }
 
-    public override func willMove(toWindow newWindow: UIWindow?) {
+    override public func willMove(toWindow newWindow: UIWindow?) {
         if newWindow == nil { detach() }
         super.willMove(toWindow: newWindow)
     }
 
-    public override func didMoveToWindow() {
+    override public func didMoveToWindow() {
         super.didMoveToWindow()
         if window != nil { attachIfSized() }
     }
 
-    public override func layoutSubviews() {
+    override public func layoutSubviews() {
         super.layoutSubviews()
         metalLayer.contentsScale = window?.screen.scale ?? UIScreen.main.scale
         let size = drawableSize

@@ -28,9 +28,11 @@ final class MotionInput {
 
     func start() {
         guard isAvailable, !manager.isDeviceMotionActive else { return }
-        manager.startDeviceMotionUpdates(using: .xArbitraryCorrectedZVertical, to: queue) { [weak self] motion, _ in
-            guard let self, let m = motion?.attitude.rotationMatrix else { return }
-            self.onAttitude(self.remap(m))
+        manager.startDeviceMotionUpdates(
+            using: .xArbitraryCorrectedZVertical, to: queue
+        ) { [weak self] motion, _ in
+            guard let self, let matrix = motion?.attitude.rotationMatrix else { return }
+            self.onAttitude(self.remap(matrix))
         }
     }
 
@@ -41,11 +43,11 @@ final class MotionInput {
     /// CMRotationMatrix maps reference to device (m11 m12 m13 is its first row); the
     /// engine wants device to reference, its transpose. Then the device axes are turned
     /// so that "x right, y up on screen" holds in the current interface orientation.
-    private func remap(_ m: CMRotationMatrix) -> [Float] {
+    private func remap(_ matrix: CMRotationMatrix) -> [Float] {
         // Columns of the device-to-reference matrix: where each device axis points.
-        let x = SIMD3<Float>(Float(m.m11), Float(m.m12), Float(m.m13))
-        let y = SIMD3<Float>(Float(m.m21), Float(m.m22), Float(m.m23))
-        let z = SIMD3<Float>(Float(m.m31), Float(m.m32), Float(m.m33))
+        let x = SIMD3<Float>(Float(matrix.m11), Float(matrix.m12), Float(matrix.m13))
+        let y = SIMD3<Float>(Float(matrix.m21), Float(matrix.m22), Float(matrix.m23))
+        let z = SIMD3<Float>(Float(matrix.m31), Float(matrix.m32), Float(matrix.m33))
         let (right, up): (SIMD3<Float>, SIMD3<Float>) = switch interfaceOrientation {
         case .landscapeRight: (y, -x)
         case .landscapeLeft: (-y, x)

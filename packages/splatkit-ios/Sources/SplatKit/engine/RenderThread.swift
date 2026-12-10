@@ -19,7 +19,8 @@ final class RenderThread {
     /// The display link range for a cap; nil asks for the display's maximum.
     private static func frameRateRange(maxFramesPerSecond: Float?) -> CAFrameRateRange {
         let maximum = maxFramesPerSecond ?? displayMaximumFramesPerSecond
-        return CAFrameRateRange(minimum: min(floorFramesPerSecond, maximum), maximum: maximum, preferred: maximum)
+        return CAFrameRateRange(minimum: min(floorFramesPerSecond, maximum),
+                                maximum: maximum, preferred: maximum)
     }
 
     private let thread: Thread
@@ -109,7 +110,8 @@ final class RenderThread {
             guard !rendering else { return }
             rendering = true
             let link = CADisplayLink(target: self, selector: #selector(frame(_:)))
-            link.preferredFrameRateRange = Self.frameRateRange(maxFramesPerSecond: maxFramesPerSecond)
+            link.preferredFrameRateRange =
+                Self.frameRateRange(maxFramesPerSecond: maxFramesPerSecond)
             link.add(to: RunLoop.current, forMode: .default)
             displayLink = link
         }
@@ -206,7 +208,10 @@ final class RenderThread {
 
     func orbit(_ deltaAzimuth: Float, _ deltaElevation: Float) -> Bool {
         var accepted = false
-        sync { [self] in accepted = engine?.orbit(withDeltaAzimuth: deltaAzimuth, deltaElevation: deltaElevation) ?? false }
+        sync { [self] in
+            accepted = engine?.orbit(withDeltaAzimuth: deltaAzimuth,
+                                     deltaElevation: deltaElevation) ?? false
+        }
         return accepted
     }
 
@@ -240,15 +245,21 @@ final class RenderThread {
     // Settings.
 
     func setRenderScale(_ scale: Float) { post { [self] in engine?.setRenderScale(scale) } }
-    func setSpatialUpscaling(_ enabled: Bool) { post { [self] in engine?.setSpatialUpscaling(enabled) } }
+    func setSpatialUpscaling(_ enabled: Bool) {
+        post { [self] in engine?.setSpatialUpscaling(enabled) }
+    }
     func setCullMargin(_ degrees: Float) { post { [self] in engine?.setCullMargin(degrees) } }
     func setLinearBlending(_ linear: Bool) { post { [self] in engine?.setLinearBlending(linear) } }
     func setSplatBudget(_ budget: Int) { post { [self] in engine?.setSplatBudget(Int32(budget)) } }
-    func setResidencyBudget(_ splats: Int) { post { [self] in engine?.setResidencyBudget(Int32(splats)) } }
+    func setResidencyBudget(_ splats: Int) {
+        post { [self] in engine?.setResidencyBudget(Int32(splats)) }
+    }
     // These two settings control decoding, so apply them before a following load can begin on
     // the loader queue.
     func setMaxShDegree(_ degree: Int) { sync { [self] in engine?.setMaxShDegree(Int32(degree)) } }
-    func setSourceFrame(_ frame: CoordinateFrame?) { sync { [self] in _ = engine?.setSourceFrame(frame?.letters) } }
+    func setSourceFrame(_ frame: CoordinateFrame?) {
+        sync { [self] in _ = engine?.setSourceFrame(frame?.letters) }
+    }
     func setShDegree(_ degree: Int) { post { [self] in engine?.setShDegree(Int32(degree)) } }
     func startBenchmark(_ seconds: Float) { post { [self] in engine?.startBenchmark(seconds) } }
 
@@ -268,7 +279,8 @@ final class RenderThread {
         var warnings: NSArray?
         sync { [self] in
             guard let engine else { return }
-            accepted = engine.applyRenderPolicy(policy, reason: &reason, warnings: &warnings) == .applied
+            let outcome = engine.applyRenderPolicy(policy, reason: &reason, warnings: &warnings)
+            accepted = outcome == .applied
             if accepted { appliedPolicy = engine.renderPolicy }
         }
         if !accepted {

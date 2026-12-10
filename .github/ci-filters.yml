@@ -27,6 +27,7 @@ android:
   - *android-library
   - 'apps/android-dev/**'
   - 'scripts/check_android_alignment.py'
+  - 'lint.xml'
 
 # scripts/lint-cpp.sh reads only the C++, shader and CMake sources under these paths.
 cpp-lint:
@@ -39,6 +40,23 @@ cpp-lint:
   - 'scripts/clang_tidy_cached.py'
   - '.clang-format'
   - '.clang-tidy'
+  - 'packages/react-native-splatkit/ios/**'
+
+# scripts/lint-kotlin.sh --no-android-lint reads every Kotlin file and these configs.
+kotlin-lint:
+  - '**/*.kt'
+  - '**/*.kts'
+  - '.editorconfig'
+  - 'detekt.yml'
+  - 'scripts/lint-kotlin.sh'
+  - 'scripts/lint-tools.sh'
+
+# scripts/lint-swift.sh reads every Swift file and this config.
+swift-lint:
+  - '**/*.swift'
+  - '.swiftlint.yml'
+  - 'scripts/lint-swift.sh'
+  - 'scripts/lint-tools.sh'
 
 prepare-world:
   - *splat-core
@@ -102,6 +120,10 @@ unknown:
   - '!docs/**'
   - '!.clang-format'
   - '!.clang-tidy'
+  - '!.editorconfig'
+  - '!detekt.yml'
+  - '!lint.xml'
+  - '!.swiftlint.yml'
   - '!.githooks/**'
   - '!.vscode/**'
   - '!Package.swift'
@@ -109,7 +131,6 @@ unknown:
   - '!.gitignore'
   - '!.github/ISSUE_TEMPLATE/**'
   # Read by no CI job.
-  - '!.editorconfig'
   - '!context7.json'
   - '!THIRD_PARTY_LICENSES.txt'
   - *no-markdown

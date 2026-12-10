@@ -19,8 +19,8 @@ let package = Package(
                 .linkedLibrary("c++"), .linkedLibrary("z"),
                 .linkedFramework("Metal"), .linkedFramework("QuartzCore"),
                 .linkedFramework("Foundation"), .linkedFramework("CoreGraphics"),
-                .linkedFramework("ImageIO"), .linkedFramework("UniformTypeIdentifiers"),
+                .linkedFramework("ImageIO"), .linkedFramework("UniformTypeIdentifiers")
             ]
-        ),
+        )
     ]
 )
