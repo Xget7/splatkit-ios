@@ -3,6 +3,20 @@
 Notable changes to the SplatKit iOS SDK and the shared C++ engine it ships.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); alphas may break APIs.
 
+## [0.1.0-beta.5] - 2026-12-10
+
+### Changed
+
+- `SplatMetalView.splatBudget` at its default 0 builds a level of detail hierarchy sized to the world's splat count, capped at 4M splats, for single-file worlds loaded afterwards where the GPU selects level of detail; it drew every splat flat before.
+  When the hierarchy does not fit the memory the device reports, the world loads flat and the load log says so.
+  `.lodsplat` files, tilesets and explicit budgets load as before.
+- The default `LensSettings` has no far plane, where it culled past 200 m, so a scan's sky dome and far terrain draw at any distance; a host `depthRange` still culls past its far plane.
+  A world deeper than 65,536 times the near plane needs a render policy `sortDepth` of 32.
+
+### Fixed
+
+- The shared engine's `Mat4::perspective` with an infinite far plane returns its limit instead of filling the depth row with NaN.
+
 ## [0.1.0-beta.4] - 2026-12-09
 
 ### Fixed
@@ -111,6 +125,7 @@ The XCFramework carries the same engine as alpha.4; only the Swift sources and t
 - Native Metal SDK for iOS 17 and A14/M1 or newer, distributed as a SwiftPM device and simulator XCFramework.
 - GPU visibility and radix sorting, experimental LOD and hybrid screen tiles, asynchronous loading and first-frame readiness.
 
+[0.1.0-beta.5]: https://github.com/Xget7/splatkit-ios/releases/tag/v0.1.0-beta.5
 [0.1.0-beta.4]: https://github.com/Xget7/splatkit-ios/releases/tag/v0.1.0-beta.4
 [0.1.0-beta.3]: https://github.com/Xget7/splatkit-ios/releases/tag/v0.1.0-beta.3
 [0.1.0-beta.2]: https://github.com/Xget7/splatkit-ios/releases/tag/v0.1.0-beta.2
