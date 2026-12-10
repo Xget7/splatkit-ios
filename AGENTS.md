@@ -117,7 +117,7 @@ class WorldActivity : Activity() {
 - Forward `resume()`, `pause()` and `release()` from the host lifecycle; Compose hosts the view through `AndroidView` with the same calls.
 - `isAvailable` is false when the device lacks the Vulkan features; check it before loading.
 - Load: `loadWorld(file)`, `loadWorld(file, maxShDegree, splatBudget, residencyBudget)`, `loadTiledWorld(tilesetJson)`, `loadCollider(file)`; prefer files to byte arrays.
-- Load options read at load time: `maxShDegree`, `splatBudget` (0 builds no detail tree), `residencyBudget`, `sourceFrame` (`CoordinateFrame.RDF`, `CoordinateFrame.parse("rfu")`).
+- Load options read at load time: `maxShDegree`, `splatBudget` (0 for the world's splat count up to the renderer limit, flat without GPU level of detail), `residencyBudget`, `sourceFrame` (`CoordinateFrame.RDF`, `CoordinateFrame.parse("rfu")`).
 - Quality: `applyQuality(RenderQuality.LOW | MEDIUM | HIGH | ULTRA)`, then `renderScale`, `shDegree`, `maxFramesPerSecond`, `linearBlending` to override.
 - Render policy: `applyRenderPolicy(RenderPolicy(lodErrorPixels = 1f, sortDepth = SortDepth.BITS_32))` sets the level-of-detail error, sort depth, sub-pixel threshold and culling; `deviceCapabilities` says which fields the device applies.
 - Walking: `setWalkVelocity(forward, right)`, `walk(forward, right)` for one step, `look(deltaYaw, deltaPitch)`, `setCharacter(CharacterSettings)`, `setMotionEnabled(true)` for the gyroscope, `touchLookEnabled`, `lookSensitivity`.

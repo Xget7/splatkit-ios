@@ -24,6 +24,12 @@ class StubRenderer : public SplatRenderer {
   uint32_t generation() const override { return 0; }
   bool sortsOnGpu() const override { return true; }
   bool selectsLodOnGpu() const override { return true; }
+  // The hierarchy limit both native renderers report.
+  DeviceCapabilities deviceCapabilities() const override {
+    DeviceCapabilities caps;
+    caps.limits.maxLodCapacitySplats = 4'000'000;
+    return caps;
+  }
   bool uploadWorld(const splat::SplatCloud& cloud, int shDegree) override {
     world_ = GpuWorldInfo{static_cast<uint32_t>(cloud.count()), shDegree};
     return true;

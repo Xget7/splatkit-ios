@@ -4,6 +4,7 @@
 #include <picosha2.h>
 #include <algorithm>
 #include <cstdio>
+#include <limits>
 #include <utility>
 
 #include "splat/diagnostics/Stopwatch.h"
@@ -50,6 +51,10 @@ bool matchesDigest(const std::uint8_t* data, std::size_t size,
 
 void SplatWorldLoader::setBudget(int budget) {
   budget_.store(std::max(budget, 0));
+}
+
+void SplatWorldLoader::setAutomaticLodLimit(std::uint32_t splats) {
+  automaticLodLimit_.store(splats);
 }
 
 void SplatWorldLoader::setMaxShDegree(int degree) {
@@ -173,8 +178,19 @@ Result<SplatWorldLoader::WorldReport> SplatWorldLoader::loadWorldRequest(
   SplatDecodeOptions options;
   options.maxShDegree = maxShDegree_.load();
   options.sourceFrame = sourceFrame();
-  const auto memory =
-      admit(splatFileLoadCost(data, size, options.maxShDegree, budget()), kSplatFileAdvice);
+  const int requested = budget();
+  const bool automatic = requested == 0;
+  int lodBudget = automatic ? static_cast<int>(std::min<std::uint32_t>(
+                                  automaticLodLimit_.load(), std::numeric_limits<int>::max()))
+                            : requested;
+  auto memory =
+      admit(splatFileLoadCost(data, size, options.maxShDegree, lodBudget), kSplatFileAdvice);
+  if (!memory && automatic && lodBudget > 0 &&
+      memory.error().code == ErrorCode::insufficientMemory) {
+    lodBudget = 0;
+    report.lodRefusedForMemory = true;
+    memory = admit(splatFileLoadCost(data, size, options.maxShDegree, 0), kSplatFileAdvice);
+  }
   if (!memory) return memory.error();
   report.neededBytes = memory.value().needed;
   report.availableBytes = memory.value().available;
@@ -198,7 +214,8 @@ Result<SplatWorldLoader::WorldReport> SplatWorldLoader::loadWorldRequest(
   report.reorderMillis = millisSince(start);
 
   auto world = std::make_unique<World>();
-  world->budget = budget();
+  world->budget =
+      automatic ? static_cast<int>(std::min<std::size_t>(lodBudget, cloud->count())) : lodBudget;
   world->sourceCount = cloud->count();
   if (world->budget > 0) {
     start = Clock::now();

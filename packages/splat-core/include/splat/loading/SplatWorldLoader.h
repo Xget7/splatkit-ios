@@ -25,8 +25,8 @@ namespace splat {
 
 // Prepares worlds and colliders for a renderer. Decoding runs on whatever thread calls
 // `load`, the result waits until the render thread takes it, and a newer load replaces
-// one still waiting. A world is decoded, reordered spatially and, when a
-// budget is set, turned into a level of detail tree. Loads may run
+// one still waiting. A world is decoded, reordered spatially and, under a
+// budget or the automatic limit, turned into a level of detail tree. Loads may run
 // concurrently; within a reservation the last one to finish is the one taken. With a memory guard,
 // a load the process could not hold fails before it allocates.
 class SplatWorldLoader {
@@ -57,6 +57,8 @@ class SplatWorldLoader {
     // both 0 when the load was not guarded.
     std::uint64_t neededBytes = 0;
     std::uint64_t availableBytes = 0;
+    // An automatic tree the memory guard refused, so the world loaded flat.
+    bool lodRefusedForMemory = false;
   };
 
   // What the platform says a load may spend. Each load is priced from its header: the
@@ -74,10 +76,15 @@ class SplatWorldLoader {
     double millis = 0;
   };
 
-  // The most splats drawn per frame for worlds loaded from now on, 0 to draw every
-  // splat. Any thread.
+  // The most splats drawn per frame for worlds loaded from now on, 0 for the automatic
+  // limit. Any thread.
   void setBudget(int budget);
   int budget() const { return budget_.load(); }
+
+  // The budget a single-file world loaded without one gets: its own splat count, capped at
+  // this limit, over a tree built at load. 0 loads such a world flat, and so does a tree the
+  // memory guard refuses when the flat world fits. Any thread.
+  void setAutomaticLodLimit(std::uint32_t splats);
 
   // Highest SH degree materialized for worlds loaded from now on. The source SPZ remains full.
   void setMaxShDegree(int degree);
@@ -164,6 +171,7 @@ class SplatWorldLoader {
   Result<MemoryUse> admit(const Result<LoadCost>& cost, const char* advice) const;
 
   std::atomic<int> budget_{0};
+  std::atomic<std::uint32_t> automaticLodLimit_{0};
   std::atomic<int> maxShDegree_{3};
   std::atomic<std::uint32_t> residency_{StreamOptions{}.residency};
   mutable std::mutex sourceFrameMutex_;

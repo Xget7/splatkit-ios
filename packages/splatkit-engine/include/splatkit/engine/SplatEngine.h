@@ -219,10 +219,13 @@ class SplatEngine {
   void setLinearBlending(bool linear) { renderer_->setLinearBlending(linear); }
   bool linearBlending() const { return renderer_->linearBlending(); }
 
-  // Level of detail budget: the most splats drawn per frame, or 0 to draw every splat.
-  // A world loaded with a budget gets a hierarchy built over it (about 1.5 times the
-  // splats in GPU memory), and each frame draws the nodes that cover the scene at about
-  // a pixel each, nearest in full detail. Applies to worlds loaded after it is set.
+  // Level of detail budget: the most splats drawn per frame, or 0 for the world's own
+  // splat count up to the renderer's maxLodCapacitySplats. A world gets a hierarchy built
+  // over it (about 1.5 times the splats in GPU memory), and each frame draws the nodes
+  // that cover the scene at about a pixel each, nearest in full detail. Under 0, a renderer
+  // without GPU level of detail selection draws the world flat, and so does a renderer that
+  // reports availableMemory when the hierarchy does not fit it. Applies to worlds loaded
+  // after it is set.
   void setSplatBudget(int budget) { loader_.setBudget(budget); }
 
   // Residency budget of a tiled world: the most splats held on the GPU at once, which is

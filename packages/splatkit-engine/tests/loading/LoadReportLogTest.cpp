@@ -61,6 +61,15 @@ TEST(LoadReportLog, AWorldReportLogsOnlyWhatTheWorldHas) {
   EXPECT_TRUE(log.mention("512 MiB with headroom, 2048 MiB free"));
 }
 
+TEST(LoadReportLog, AWorldLoadedFlatForMemorySaysSo) {
+  const CapturedLog log;
+  splat::SplatWorldLoader::WorldReport report;
+  report.splatCount = 1234;
+  report.lodRefusedForMemory = true;
+  logWorldReport(report);
+  EXPECT_TRUE(log.mention("level of detail skipped"));
+}
+
 TEST(LoadReportLog, AColliderReportLogsItsTriangles) {
   const CapturedLog log;
   splat::SplatWorldLoader::ColliderReport report;

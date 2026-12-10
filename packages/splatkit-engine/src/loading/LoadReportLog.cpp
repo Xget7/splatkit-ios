@@ -11,6 +11,9 @@ void logWorldReport(const splat::SplatWorldLoader::WorldReport& r) {
     LOGI("level of detail tree: %zu nodes over %zu splats, built in %.0f ms", r.nodeCount,
          r.splatCount, r.treeMillis);
   }
+  if (r.lodRefusedForMemory) {
+    LOGI("level of detail skipped: the memory left holds only the flat world");
+  }
   if (r.tileCount > 0) LOGI("tiled world: %zu tiles", r.tileCount);
   if (r.availableBytes > 0) {
     LOGI("memory: the load needs about %llu MiB with headroom, %llu MiB free",

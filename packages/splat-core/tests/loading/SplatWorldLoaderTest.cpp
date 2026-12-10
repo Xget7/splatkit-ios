@@ -122,6 +122,41 @@ TEST(SplatWorldLoader, BudgetAppliesToWorldsLoadedAfterIt) {
   EXPECT_EQ(world->budget, 0);
 }
 
+TEST(SplatWorldLoader, WithoutABudgetTheAutomaticLimitBuildsATreeAtTheWorldsSize) {
+  SplatWorldLoader loader;
+  loader.setAutomaticLodLimit(1000);
+  const auto bytes = encodeSpz(50);
+  auto report = loader.loadWorld(bytes.data(), bytes.size());
+  ASSERT_TRUE(report.ok()) << report.error().message;
+  EXPECT_GT(report.value().nodeCount, 50u);
+
+  auto world = loader.takeWorld();
+  ASSERT_NE(world, nullptr);
+  EXPECT_EQ(world->cloud, nullptr);
+  ASSERT_NE(world->tree, nullptr);
+  EXPECT_EQ(world->budget, 50);
+  EXPECT_EQ(world->tree->leafCount, 50u);
+}
+
+TEST(SplatWorldLoader, TheAutomaticLimitCapsTheBudgetOfALargerWorld) {
+  SplatWorldLoader loader;
+  loader.setAutomaticLodLimit(20);
+  const auto bytes = encodeSpz(50);
+  ASSERT_TRUE(loader.loadWorld(bytes.data(), bytes.size()).ok());
+  auto world = loader.takeWorld();
+  ASSERT_NE(world->tree, nullptr);
+  EXPECT_EQ(world->budget, 20);
+}
+
+TEST(SplatWorldLoader, ABudgetWinsOverTheAutomaticLimit) {
+  SplatWorldLoader loader;
+  loader.setAutomaticLodLimit(1000);
+  loader.setBudget(30);
+  const auto bytes = encodeSpz(50);
+  ASSERT_TRUE(loader.loadWorld(bytes.data(), bytes.size()).ok());
+  EXPECT_EQ(loader.takeWorld()->budget, 30);
+}
+
 TEST(SplatWorldLoader, BadBytesFailAndLeaveTheWaitingWorld) {
   SplatWorldLoader loader;
   const auto bytes = encodeSpz(10);
@@ -284,6 +319,33 @@ TEST(SplatWorldLoader, TheGuardPricesTheGpuCopyAndReportsWhatItFound) {
             ErrorCode::insufficientMemory);
   available = needed;
   EXPECT_TRUE(loader.loadWorld(bytes.data(), bytes.size()).ok());
+}
+
+TEST(SplatWorldLoader, AnAutomaticTreeTheMemoryLeftCannotHoldLoadsTheWorldFlat) {
+  std::optional<std::uint64_t> available = kPlenty;
+  SplatWorldLoader loader;
+  loader.setMemoryGuard(guardOf(available));
+  const auto bytes = encodeSpz(5000);
+  auto flat = loader.loadWorld(bytes.data(), bytes.size());
+  ASSERT_TRUE(flat.ok()) << flat.error().message;
+  loader.setAutomaticLodLimit(1000000);
+  auto tree = loader.loadWorld(bytes.data(), bytes.size());
+  ASSERT_TRUE(tree.ok()) << tree.error().message;
+  ASSERT_GT(tree.value().neededBytes, flat.value().neededBytes);
+  EXPECT_FALSE(tree.value().lodRefusedForMemory);
+
+  available = flat.value().neededBytes;
+  auto fallback = loader.loadWorld(bytes.data(), bytes.size());
+  ASSERT_TRUE(fallback.ok()) << fallback.error().message;
+  EXPECT_EQ(fallback.value().nodeCount, 0u);
+  EXPECT_TRUE(fallback.value().lodRefusedForMemory);
+  auto world = loader.takeWorld();
+  ASSERT_NE(world->cloud, nullptr);
+  EXPECT_EQ(world->budget, 0);
+
+  loader.setBudget(1000000);
+  EXPECT_EQ(loader.loadWorld(bytes.data(), bytes.size()).error().code,
+            ErrorCode::insufficientMemory);
 }
 
 TEST(SplatWorldLoader, WhereThePlatformDoesNotSayLoadsAreNotGuarded) {

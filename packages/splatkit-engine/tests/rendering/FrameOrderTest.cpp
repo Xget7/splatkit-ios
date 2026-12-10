@@ -157,6 +157,35 @@ TEST(FrameOrder, NativeLodRendererReceivesHierarchyAndUsesGpuOrder) {
   EXPECT_EQ(observed->frames, 1u);
 }
 
+TEST(FrameOrder, WithoutABudgetANativeLodRendererReceivesAHierarchyAtTheWorldsSize) {
+  auto renderer = std::make_unique<RecordingRenderer>(true);
+  auto* observed = renderer.get();
+  observed->gpuLod = true;
+  SplatEngine engine(std::move(renderer));
+  const auto bytes = worldBytes();
+  engine.loadWorld(bytes.data(), bytes.size());
+  engine.render(16666667);
+  EXPECT_EQ(observed->uploadedBudget, 1u);
+  EXPECT_EQ(observed->frames, 1u);
+}
+
+TEST(FrameOrder, WithoutABudgetARendererWithoutGpuLodDrawsTheWorldFlat) {
+  auto renderer = std::make_unique<RecordingRenderer>(true);
+  auto* observed = renderer.get();
+  std::optional<std::string> failure;
+  SplatEngine engine(std::move(renderer));
+  engine.setEventSink([&](SplatEngine::Event event, const std::string& message, uint32_t) {
+    if (event == SplatEngine::Event::worldFailed) failure = message;
+  });
+  const auto bytes = worldBytes();
+  engine.loadWorld(bytes.data(), bytes.size());
+  engine.render(16666667);
+  EXPECT_FALSE(failure.has_value()) << *failure;
+  EXPECT_EQ(observed->uploadedBudget, 0u);
+  ASSERT_TRUE(observed->world().has_value());
+  EXPECT_EQ(observed->world()->count, 1u);
+}
+
 TEST(FrameOrder, OrbitAnimationDrawsUntilItFinishesThenIdles) {
   auto renderer = std::make_unique<RecordingRenderer>(true);
   auto* observed = renderer.get();

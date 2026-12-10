@@ -28,8 +28,10 @@ using splat::millisSince;
 
 SplatEngine::SplatEngine(std::unique_ptr<SplatRenderer> renderer) : renderer_(std::move(renderer)) {
   // The backend's fallback is the policy in effect until the host sets one.
-  policy_ = renderer_->deviceCapabilities().policy.fallback;
+  const DeviceCapabilities caps = renderer_->deviceCapabilities();
+  policy_ = caps.policy.fallback;
   loader_.setMemoryGuard({[this] { return renderer_->availableMemory(); }, &gpuWorldBytes});
+  loader_.setAutomaticLodLimit(renderer_->selectsLodOnGpu() ? caps.limits.maxLodCapacitySplats : 0);
   camera_.setTeleportListener([this] { onTeleport(); });
 }
 

@@ -205,8 +205,10 @@ public final class SplatMetalView: UIView {
         didSet { renderThread.setLinearBlending(linearBlending) }
     }
 
-    /// Most splats drawn per frame for a single file world, or 0 to draw them all. With a
-    /// budget, a world loaded afterwards gets a level of detail hierarchy.
+    /// Most splats drawn per frame for a single file world loaded afterwards, which gets a
+    /// level of detail hierarchy. 0 sizes the hierarchy to the world's splat count, capped at
+    /// the renderer's limit, and loads the world flat when the GPU cannot select level of
+    /// detail or the hierarchy does not fit memory.
     public var splatBudget = 0 {
         didSet {
             splatBudget = max(splatBudget, 0)
