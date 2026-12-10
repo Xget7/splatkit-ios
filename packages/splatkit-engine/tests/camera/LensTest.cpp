@@ -61,6 +61,17 @@ TEST(Lens, NoSettingsIsTheDefaultLens) {
   EXPECT_FLOAT_EQ(lens->farPlane, defaults.farPlane);
 }
 
+// A scan's sky and far terrain can sit hundreds of metres out; the default draws all of it.
+TEST(Lens, TheDefaultLensDrawsEverythingBeyondTheNearPlane) {
+  const Lens lens;
+  EXPECT_TRUE(std::isinf(lens.farPlane));
+  const splat::Mat4 proj = lens.projection({200, 100});
+  for (const float value : proj.m) EXPECT_TRUE(std::isfinite(value));
+  EXPECT_FLOAT_EQ(proj.at(2, 3) / proj.at(2, 2), lens.nearPlane);
+  auto sky = proj * std::array<float, 4>{0, 0, -5000.0f, 1};
+  EXPECT_LE(sky[2], sky[3]);
+}
+
 TEST(Lens, SettingsReplaceOnlyWhatTheyName) {
   LensSettings wide;
   wide.fieldOfViewDegrees = 90;
@@ -99,9 +110,9 @@ TEST(Lens, OutOfRangeSettingsAreRefused) {
   EXPECT_TRUE(Lens::with(limits).has_value());
 }
 
-// The shaders read the planes back from the projection as near = p[3][2] / p[2][2] and
+// The float projection carries both planes, near = p[3][2] / p[2][2] and
 // far = p[3][2] / (p[2][2] + 1): the widest range allowed must still come back close.
-TEST(Lens, TheWidestDepthRangeSurvivesTheShadersReadingItBack) {
+TEST(Lens, TheWidestDepthRangeSurvivesTheFloatProjection) {
   LensSettings settings;
   settings.depthRange = DepthRange{0.5f, 0.5f * Lens::kMaxDepthRatio};
   const auto lens = Lens::with(settings);

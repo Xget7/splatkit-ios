@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <limits>
 
 namespace splat {
 namespace {
@@ -40,6 +41,21 @@ TEST(Mat4, PerspectiveMapsNearToZeroAndFarToOne) {
   auto f = p * std::array<float, 4>{0, 0, -100.0f, 1};
   EXPECT_NEAR(n[2] / n[3], 0, 1e-6);
   EXPECT_NEAR(f[2] / f[3], 1, 1e-5);
+}
+
+// An infinite far plane is the limit of the finite matrix: finite entries, near still at 0,
+// every depth beyond it inside [0, 1), and near read back as p[3][2] / p[2][2].
+TEST(Mat4, PerspectiveWithAnInfiniteFarPlaneKeepsEveryDepthBeyondNear) {
+  const Mat4 p = Mat4::perspective(1.0f, 1.5f, 0.1f, std::numeric_limits<float>::infinity());
+  for (const float value : p.m) EXPECT_TRUE(std::isfinite(value));
+  EXPECT_FLOAT_EQ(p.at(2, 3) / p.at(2, 2), 0.1f);
+  auto n = p * std::array<float, 4>{0, 0, -0.1f, 1};
+  EXPECT_NEAR(n[2] / n[3], 0, 1e-6);
+  for (const float depth : {1.0f, 300.0f, 1e6f, 1e30f}) {
+    auto d = p * std::array<float, 4>{0, 0, -depth, 1};
+    EXPECT_GE(d[2], 0) << depth;
+    EXPECT_LE(d[2], d[3]) << depth;
+  }
 }
 
 TEST(Mat4, RigidInverseUndoesRotationAndTranslation) {

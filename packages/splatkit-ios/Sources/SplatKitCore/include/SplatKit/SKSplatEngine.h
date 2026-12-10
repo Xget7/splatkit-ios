@@ -57,7 +57,7 @@ typedef struct {
 } SKCharacterSettings;
 
 /// The lens the view draws, picks and frames through. A field whose flag is NO keeps the
-/// engine default: a 65 degree vertical field of view and a depth range of 0.05 to 200.
+/// engine default: a 65 degree vertical field of view, a near plane at 0.05 and no far plane.
 typedef struct {
   BOOL hasFieldOfView;
   /// Vertical, 10 to 120.

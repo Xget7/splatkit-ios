@@ -17,7 +17,8 @@ constant bool kQuantizedDepth [[function_constant(4)]];
 // counts steps of nearly constant relative size: 2^11 units are at most 2^-12 of the depth.
 // Close-up layers keep distinct keys where a linear mapping of a long depth range would tie
 // them; 0.05 to 200 m spans about 49,000 keys, and depths beyond 0.05 * 2^16 m share the last.
-// Finite, forward-Z Metal perspective, as produced by Mat4::perspective, gives the near plane.
+// Forward-Z Metal perspective, finite or unbounded, as produced by Mat4::perspective, gives the
+// near plane.
 constant uint kDepthKeyShift = 11;
 constant uint kDepthKeyMax = 65535;
 static uint quantizedDepthKey(constant Camera& cam, float depth) {

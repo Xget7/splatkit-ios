@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cmath>
+#include <limits>
 
 #include "splat/math/Vec3.h"
 
@@ -71,11 +72,14 @@ struct Mat4 {
   }
 
   // Perspective with vertical field of view, mapping z in [-nearPlane, -farPlane] to depth
-  // [0, 1]. Not `near` and `far`: zlib's zconf.h defines `far` as an empty macro.
+  // [0, 1]. An infinite farPlane gives the limit, depth 1 - nearPlane / -z, which keeps every
+  // depth beyond near. Not `near` and `far`: zlib's zconf.h defines `far` as an empty macro.
   static Mat4 perspective(float fovyRadians, float aspect, float nearPlane, float farPlane) {
     const float ys = 1 / std::tan(fovyRadians * 0.5f);
     const float xs = ys / aspect;
-    const float zs = farPlane / (nearPlane - farPlane);
+    const float zs = farPlane == std::numeric_limits<float>::infinity()
+                         ? -1.0f
+                         : farPlane / (nearPlane - farPlane);
     Mat4 r;
     r.at(0, 0) = xs;
     r.at(1, 1) = ys;

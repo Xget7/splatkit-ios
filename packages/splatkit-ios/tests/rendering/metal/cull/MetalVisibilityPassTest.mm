@@ -4,7 +4,9 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
+#include <limits>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -489,6 +491,49 @@ TEST(MetalVisibilityPassKeysTest, QuantizesCameraDepthRelativeToItAndSortsSource
     EXPECT_LT(sortedKeys[1], sortedKeys[2]);  // 0.4002 before 0.4003
     EXPECT_EQ(sortedKeys[3], sortedKeys[4]);  // 2.0002 and 2.0001 tie
     EXPECT_LT(sortedKeys[kept - 1], 65535u);  // 199 m stays inside the 16 bits
+  }
+}
+
+// VulkanVisibilityPassTest testUnboundedFarPlane is the same case.
+TEST(MetalVisibilityPassKeysTest, AnUnboundedProjectionKeepsSplatsPastEveryFarPlane) {
+  Gpu& gpu = Gpu::get();
+  // Sigma 10 at depth 300 with focal 500: a 17 px footprint, past the 100 m far plane.
+  constexpr float kDepth = 300;
+  constexpr float kNear = 0.1f;
+  GpuSplat splat{};
+  splat.position[2] = -kDepth;
+  splat.rgba8 = 0xffffffffu;
+  const uint32_t variance = splat::toHalf(100.0f);
+  splat.cov[0] = variance;
+  splat.cov[1] = variance << 16;
+  splat.cov[2] = variance << 16;
+  id<MTLBuffer> splatBuffer = [gpu.device newBufferWithBytes:&splat
+                                                      length:sizeof(splat)
+                                                     options:MTLResourceStorageModeShared];
+  ASSERT_LT(relativeDepthKey(kDepth, kNear), 65535u);
+  for (const KeyBits bits : {KeyBits::Full32, KeyBits::Low16}) {
+    VisibilityRig visibility;
+    ASSERT_TRUE(visibility.create(bits));
+    ASSERT_TRUE(visibility.reserve(1));
+    for (const float farPlane : {100.0f, std::numeric_limits<float>::infinity()}) {
+      SCOPED_TRACE(farPlane);
+      id<MTLBuffer> uniforms = VisibilityInput::cameraBuffer();
+      static_cast<CameraUniform*>(uniforms.contents)->proj =
+          splat::Mat4::perspective(1.0f, 1.0f, kNear, farPlane);
+      const SplatRenderer::Range range{0, 1};
+      id<MTLCommandBuffer> cmd = [gpu.queue commandBuffer];
+      ASSERT_TRUE(visibility.encode(cmd, 0, uniforms, splatBuffer, nil, 0, &range, 1));
+      [cmd commit];
+      [cmd waitUntilCompleted];
+      ASSERT_EQ(cmd.status, MTLCommandBufferStatusCompleted);
+      if (!std::isinf(farPlane)) {
+        EXPECT_EQ(visibility.count(0), 0u);
+        continue;
+      }
+      ASSERT_EQ(visibility.count(0), 1u);
+      const uint32_t key = gpu.readback<uint32_t>(visibility.depthKeys())[0];
+      EXPECT_EQ(key, bits == KeyBits::Low16 ? relativeDepthKey(kDepth, kNear) : floatBits(kDepth));
+    }
   }
 }
 

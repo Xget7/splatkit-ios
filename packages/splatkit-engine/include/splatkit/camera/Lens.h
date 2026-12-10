@@ -1,5 +1,6 @@
 #pragma once
 
+#include <limits>
 #include <optional>
 
 #include "splat/formats/SplatCloud.h"
@@ -28,13 +29,15 @@ struct LensSettings {
 struct Lens {
   static constexpr float kMinFieldOfViewDegrees = 10;
   static constexpr float kMaxFieldOfViewDegrees = 120;
-  // The widest far to near ratio. The shaders recover both planes from the float
-  // projection; at this ratio the far plane comes back 0.14% off, at ten times it 5%.
+  // The widest far to near ratio a host may set. The float projection carries both planes;
+  // at this ratio the far plane it culls at is 0.14% off, at ten times it 5%.
   static constexpr float kMaxDepthRatio = 100000;
 
   float fieldOfViewRadians = 65.0f * 3.14159265358979f / 180.0f;
   float nearPlane = 0.05f;
-  float farPlane = 200.0f;
+  // Unbounded unless a host sets a depth range: a scan's sky and far terrain draw at any
+  // distance. Depth keys count float steps above the near plane and depend on it alone.
+  float farPlane = std::numeric_limits<float>::infinity();
 
   // The default lens with `settings` applied; nullopt when a field is out of range.
   static std::optional<Lens> with(const LensSettings& settings);
