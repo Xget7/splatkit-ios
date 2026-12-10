@@ -161,5 +161,17 @@ TEST(GpuLayout, ATreeOnTheGpuAddsItsSelectionData) {
   EXPECT_EQ(gpuWorldBytes(tree), 1500u * 32 + 400u * 52 + 500u * (64 + 48) + 1000u * 4);
 }
 
+// Another backend states its own bytes per drawable splat and its harmonics layout.
+TEST(GpuLayout, ABackendStatesItsDrawBuffersAndHarmonicsLayout) {
+  splat::LoadCost tree;
+  tree.records = 1500;
+  tree.shDegree = 1;  // a scale word, then nine bytes in three uints
+  tree.drawCapacity = 400;
+  tree.clusters = 500;
+  tree.leafRefs = 1000;
+  EXPECT_EQ(gpuWorldBytes(tree, 100, ShStorage::scaled8),
+            1500u * (32 + 4 * 4) + 400u * 100 + 500u * (64 + 48) + 1000u * 4);
+}
+
 }  // namespace
 }  // namespace splatkit

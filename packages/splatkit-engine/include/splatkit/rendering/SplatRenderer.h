@@ -11,6 +11,7 @@
 #include "splat/math/Mat4.h"
 #include "splat/math/Vec3.h"
 #include "splatkit/labels/LabelStyles.h"
+#include "splatkit/rendering/GpuLayout.h"
 #include "splatkit/rendering/RenderPolicy.h"
 
 namespace splatkit {
@@ -65,9 +66,13 @@ class SplatRenderer {
     return true;
   }
 
-  // Bytes the process can still allocate before the system ends it, GPU memory included, or
-  // nothing where the platform does not say; loads that would pass it fail instead. Any thread.
+  // Bytes the platform estimates the process can still allocate before the system ends it, GPU
+  // memory included, or nothing where it does not say; loads that would pass it fail instead.
+  // Any thread.
   virtual std::optional<std::uint64_t> availableMemory() const { return std::nullopt; }
+  // GPU bytes a world of this cost takes on this backend, counted against availableMemory.
+  // Any thread.
+  virtual std::uint64_t gpuBytes(const splat::LoadCost& cost) const { return gpuWorldBytes(cost); }
 
   // True when a surface is up: frames can be drawn and worlds uploaded.
   virtual bool ready() const = 0;

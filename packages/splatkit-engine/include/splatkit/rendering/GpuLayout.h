@@ -89,6 +89,10 @@ std::vector<uint32_t> packSh(const splat::SplatCloud& cloud, int degree,
 // GPU bytes a world of this cost takes, sized after the Metal renderer: the records, the
 // per-splat draw buffers and the tree's selection data.
 std::uint64_t gpuWorldBytes(const splat::LoadCost& cost);
+// The same for a backend that keeps `drawBytesPerSplat` for each splat a frame may draw and
+// stores harmonics as `storage`.
+std::uint64_t gpuWorldBytes(const splat::LoadCost& cost, std::uint64_t drawBytesPerSplat,
+                            ShStorage storage);
 
 // Every splat of the cloud in the GPU layout.
 std::vector<GpuSplat> packSplats(const splat::SplatCloud& cloud);

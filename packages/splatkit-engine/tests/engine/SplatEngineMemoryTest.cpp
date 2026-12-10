@@ -21,16 +21,24 @@ constexpr std::uint64_t kMebibyte = 1024 * 1024;
 // Less than the loader keeps in reserve for everything else, so no world fits in it.
 constexpr std::uint64_t kTooLittle = 64 * kMebibyte;
 constexpr std::uint64_t kPlenty = 4096 * kMebibyte;
+// Part of the message a load the guard refuses fails with.
+constexpr const char* kRefusal = "GB of memory to load";
 
-// A platform that says how much memory the app has left before it is ended.
+// A platform that says how much memory the app has left before it is ended, and a backend
+// that may say how much GPU memory a world takes on it.
 class MemoryReportingRenderer final : public StubRenderer {
  public:
-  explicit MemoryReportingRenderer(std::optional<std::uint64_t> available)
-      : available_(available) {}
+  explicit MemoryReportingRenderer(std::optional<std::uint64_t> available,
+                                   std::optional<std::uint64_t> gpuBytes = std::nullopt)
+      : available_(available), gpuBytes_(gpuBytes) {}
   std::optional<std::uint64_t> availableMemory() const override { return available_; }
+  std::uint64_t gpuBytes(const splat::LoadCost& cost) const override {
+    return gpuBytes_ ? *gpuBytes_ : StubRenderer::gpuBytes(cost);
+  }
 
  private:
   std::optional<std::uint64_t> available_;
+  std::optional<std::uint64_t> gpuBytes_;
 };
 
 std::vector<uint8_t> worldBytes(int count = 1) {
@@ -211,8 +219,9 @@ TEST(SplatEngineEvents, LabelFailuresHaveTheirOwnEventAndPreserveTheWorld) {
 }
 
 // The message of the world failure a load reports, if it fails.
-std::optional<std::string> failureLoading(std::optional<std::uint64_t> available) {
-  SplatEngine engine(std::make_unique<MemoryReportingRenderer>(available));
+std::optional<std::string> failureLoading(std::optional<std::uint64_t> available,
+                                          std::optional<std::uint64_t> gpuBytes = std::nullopt) {
+  SplatEngine engine(std::make_unique<MemoryReportingRenderer>(available, gpuBytes));
   std::optional<std::string> failure;
   engine.setEventSink([&](SplatEngine::Event event, const std::string& message, uint32_t) {
     if (event == SplatEngine::Event::worldFailed) failure = message;
@@ -225,11 +234,17 @@ std::optional<std::string> failureLoading(std::optional<std::uint64_t> available
 TEST(SplatEngineMemory, AWorldTheAppCannotHoldFailsSayingWhatItNeeds) {
   const auto failure = failureLoading(kTooLittle);
   ASSERT_TRUE(failure.has_value());
-  EXPECT_NE(failure->find("GB of memory to load"), std::string::npos) << *failure;
+  EXPECT_NE(failure->find(kRefusal), std::string::npos) << *failure;
 }
 
 TEST(SplatEngineMemory, AWorldThatFitsLoads) {
   EXPECT_EQ(failureLoading(kPlenty), std::nullopt);
+}
+
+TEST(SplatEngineMemory, TheBackendSaysWhatAWorldTakesOnItsGpu) {
+  const auto failure = failureLoading(kPlenty, kPlenty);
+  ASSERT_TRUE(failure.has_value());
+  EXPECT_NE(failure->find(kRefusal), std::string::npos) << *failure;
 }
 
 TEST(SplatEngineMemory, WhereThePlatformDoesNotSayLoadsAreNotGuarded) {

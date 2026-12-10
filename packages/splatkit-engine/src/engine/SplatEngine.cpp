@@ -8,7 +8,6 @@
 #include "splat/tiles/TileStreamer.h"
 #include "splatkit/Log.h"
 #include "splatkit/loading/LoadReportLog.h"
-#include "splatkit/rendering/GpuLayout.h"
 
 namespace splatkit {
 namespace {
@@ -30,7 +29,9 @@ SplatEngine::SplatEngine(std::unique_ptr<SplatRenderer> renderer) : renderer_(st
   // The backend's fallback is the policy in effect until the host sets one.
   const DeviceCapabilities caps = renderer_->deviceCapabilities();
   policy_ = caps.policy.fallback;
-  loader_.setMemoryGuard({[this] { return renderer_->availableMemory(); }, &gpuWorldBytes});
+  loader_.setMemoryGuard(
+      {[this] { return renderer_->availableMemory(); },
+       [this](const splat::LoadCost& cost) { return renderer_->gpuBytes(cost); }});
   loader_.setAutomaticLodLimit(renderer_->selectsLodOnGpu() ? caps.limits.maxLodCapacitySplats : 0);
   camera_.setTeleportListener([this] { onTeleport(); });
 }

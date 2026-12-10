@@ -70,8 +70,14 @@ std::size_t shStride(int degree, ShStorage storage) {
 }
 
 std::uint64_t gpuWorldBytes(const splat::LoadCost& cost) {
-  const std::uint64_t record = sizeof(GpuSplat) + shStride(cost.shDegree) * sizeof(uint32_t);
-  return cost.records * record + cost.drawCapacity * kDrawBytesPerSplat +
+  return gpuWorldBytes(cost, kDrawBytesPerSplat, ShStorage::float16);
+}
+
+std::uint64_t gpuWorldBytes(const splat::LoadCost& cost, std::uint64_t drawBytesPerSplat,
+                            ShStorage storage) {
+  const std::uint64_t record =
+      sizeof(GpuSplat) + shStride(cost.shDegree, storage) * sizeof(uint32_t);
+  return cost.records * record + cost.drawCapacity * drawBytesPerSplat +
          cost.clusters * (sizeof(splat::LodCluster) + kWalkBytesPerCluster) +
          cost.leafRefs * sizeof(uint32_t);
 }
